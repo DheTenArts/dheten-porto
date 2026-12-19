@@ -1,0 +1,17 @@
+.git
+.env*
+dist
+*.zip
+*.bundle
+tests
+tes.html
+pixel-hero.css
+kebutuhan/**/*.aseprite
+kebutuhan/**/*.gpl
+kebutuhan/**/*.md
+kebutuhan/**/*.ora
+kebutuhan/generator
+kebutuhan/pratinjau
+kebutuhan/ekspor.py
+kebutuhan/DheTen.png
+kebutuhan/pulau/Island.png

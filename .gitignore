@@ -1,0 +1,23 @@
+.env*
+!.env.example
+.vercel/
+node_modules/
+dist/
+*.zip
+*.bundle
+__pycache__/
+.DS_Store
+# Local drawing masters and demo files
+kebutuhan/**/*.aseprite
+kebutuhan/**/*.ora
+kebutuhan/**/*.gpl
+kebutuhan/**/*.md
+kebutuhan/generator/
+kebutuhan/studio/*.aseprite
+kebutuhan/pulau/Island.png
+tes.html
+pixel-hero.css
+
+kebutuhan/ekspor.py
+kebutuhan/DheTen.png
+kebutuhan/pratinjau/

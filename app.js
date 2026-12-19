@@ -1,0 +1,353 @@
+const sky=document.querySelector('#sky')
+for(let i=0;i<185;i++){
+ const star=document.createElement('i')
+ const size=i%17?1+i%2:10+i%9
+ if(size>2)star.className='big'
+ star.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*95}%;width:${size}px;height:${size}px;opacity:${Math.random()*.65+.25}`
+ sky.append(star)
+}
+const layers=document.querySelectorAll('#island > *')
+if(matchMedia('(prefers-reduced-motion:no-preference) and (pointer:fine)').matches)
+ sky.parentElement.onpointermove=e=>{
+ layers.forEach((layer,i)=>{
+ const depth=[8,12,16][i]
+ layer.style.translate=`${depth*(e.clientX/innerWidth-.5)}px ${depth*(e.clientY/innerHeight-.5)}px`
+ })
+}
+let audio,timer,index=0
+const sound=document.querySelector('#sound')
+sound.onclick=async()=>{
+ audio??=new AudioContext()
+ const on=!timer
+ if(on){
+ await audio.resume()
+ function note(){
+ const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime
+ osc.type='triangle'
+ osc.frequency.value=[330,494,659,740,494,392,587,494,294,440,587,659,440,370,494,440][index++%16]
+ gain.gain.setValueAtTime(.055,t)
+ gain.gain.exponentialRampToValueAtTime(.0001,t+1)
+ osc.connect(gain).connect(audio.destination)
+ osc.start();osc.stop(t+1)
+ }
+ note();timer=setInterval(note,360)
+ }else{clearInterval(timer);timer=null;await audio.suspend()}
+ sound.setAttribute('aria-pressed',on)
+ document.querySelector('#waves').setAttribute('d',on?'M15 9v6m4-9v12':'M15 9l6 6m0-6-6 6')
+}
+
+const prints=[...document.querySelectorAll('.prints button')]
+const modal=document.querySelector('dialog')
+const preview=modal.querySelector('img')
+let selected
+function showPrint(step){
+ const items=prints.filter(item=>!item.hidden)
+ const n=(items.indexOf(selected)+step+items.length)%items.length
+ selected=items[n]
+ preview.src=selected.firstElementChild.src
+ preview.alt=selected.firstElementChild.alt
+ modal.querySelector('h2').textContent=selected.textContent
+ modal.querySelector('output').textContent=selected.dataset.kind+' · '+(n+1)+' / '+items.length
+}
+prints.forEach(item=>item.onclick=()=>{
+ selected=item
+ showPrint(0)
+ modal.showModal()
+})
+modal.querySelector('.controls button').onclick=()=>showPrint(-1)
+modal.querySelector('.controls button:last-child').onclick=()=>showPrint(1)
+modal.onkeydown=e=>{
+ if(e.key==='ArrowLeft')showPrint(-1)
+ if(e.key==='ArrowRight')showPrint(1)
+}
+modal.onclick=e=>{if(e.target===modal)modal.close()}
+
+const home=document.querySelector('figure')
+const island=document.querySelector('#island')
+const speech=document.querySelector('#speech')
+const message=speech.querySelector('[role=status]')
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+const areas=[
+ ['beranda',[
+  'Hai, aku Byte! Selamat datang di pulau DheTen. Yuk, scroll ke bawah bareng aku!',
+  'Hei, kamu balik! Dari atas sini kelihatan semua warna langit favorit DheTen.',
+  'Lihat pohon ungu di belakangku? Itu tempat favoritku saat layar mulai panas.',
+  'Aku akan ikut terbang ke bawah. Ketuk pulaunya kalau kamu ingin dengar ceritaku lagi!'
+ ]],
+ ['proyek',[
+  'Kita sampai di galeri! Ketuk gambar untuk melihat setiap pikselnya lebih dekat.',
+  'Suka suasana senja? Pilih Lanskap dan cari matahari di balik gedung kota.',
+  'Luna atau Mikan? Buka kategori Karakter dan pilih teman perjalananmu.',
+  'Saat gambar terbuka, pakai panah kiri dan kanan untuk berkeliling galeri.'
+ ]],
+ ['tentang',[
+  'Ini studio DheTen! Di meja ini, sketsa kecil berubah jadi dunia yang bisa kamu jelajahi.',
+  'Coba intip cangkir di meja. Uapnya bergerak pelan selagi DheTen menulis kode.',
+  'DheTen mulai dari beberapa warna di Aseprite. Sedikit demi sedikit, muncullah pulauku!',
+  'Pernah penasaran kenapa aku bisa mengikuti scroll kamu? Rahasianya ada di JavaScript.'
+ ]],
+ ['kontak',[
+  'Punya ide untuk proyek pixel art? Isi formulir di sini untuk menyapa DheTen.',
+  'Mau bikin dunia kecil bareng DheTen? Ceritakan suasana yang kamu bayangkan lewat formulir ini.',
+  'Kalau ada karya yang kamu suka, sebut judulnya saat mengirim pesan ke DheTen, ya!',
+  'Terima kasih sudah keliling bersamaku! Pilih Kembali ke atas untuk terbang ke pulau lagi.'
+ ]]
+].map(([id,lines])=>({section:document.getElementById(id),lines,cursor:0}))
+let active=-1,queued=false,hideTimer,swapTimer,nextTimer
+
+function fadeSpeech(){
+ speech.classList.remove('visible')
+ island.setAttribute('aria-expanded','false')
+}
+
+function speak(){
+ clearTimeout(nextTimer)
+ const area=areas[active]
+ speech.classList.toggle('mini',active!==0)
+ message.textContent=area.lines[area.cursor]
+ area.cursor=(area.cursor+1)%area.lines.length
+ speech.classList.add('visible')
+ island.setAttribute('aria-expanded','true')
+ hideTimer=setTimeout(()=>{
+  fadeSpeech()
+  if(active!==0)return
+  // Give Byte five quiet seconds after the CSS fade completes.
+  nextTimer=setTimeout(()=>{
+   speak()
+   scheduleMotion()
+  },5000+(reduce.matches?0:350))
+ },10000)
+}
+
+// Move the bubble only after the previous message has faded out.
+function enterArea(next){
+ const crossing=flight.from!==flight.to
+ active=next
+ clearTimeout(nextTimer)
+ clearTimeout(hideTimer)
+ clearTimeout(swapTimer)
+ const fading=speech.classList.contains('visible')||swapTimer||speech.getAnimations().length
+ fadeSpeech()
+ if((fading||crossing)&&!reduce.matches){
+  swapTimer=setTimeout(()=>{
+   swapTimer=null
+   speak()
+   scheduleMotion()
+  },crossing?flightDuration:360)
+ }else{
+  swapTimer=null
+  speak()
+ }
+}
+island.onclick=()=>{
+ if(swapTimer||speech.classList.contains('visible'))return
+ speak()
+ scheduleMotion()
+}
+
+const header=document.querySelector('header')
+const links=document.querySelectorAll('nav a')
+let geometry,lastFrame,floating=false
+const scrollMotion={value:null,speed:0}
+
+// Pick a starting corner once. Keep the same route when scrolling back.
+const firstLeft=Math.random()<.5
+const stops=areas.map((_,i)=>({
+ left:i===2?!firstLeft:firstLeft,
+ lift:Math.random()*18
+}))
+stops[0]=stops[1]
+const flightDuration=820
+let side=Number(firstLeft),lift=stops[0].lift,flight
+const smooth=t=>t*t*t*(10+t*(6*t-15))
+function flyTo(next,now){
+ const stop=stops[next]
+ flight={start:now,from:side,to:Number(stop.left),fromLift:lift,toLift:stop.lift}
+}
+function updateFlight(now){
+ if(!flight)return
+ const u=reduce.matches?1:Math.min(1,(now-flight.start)/flightDuration)
+ const ease=smooth(u)
+ side=flight.from+(flight.to-flight.from)*ease
+ lift=flight.fromLift+(flight.toLift-flight.fromLift)*ease
+ lift+=Math.sin(Math.PI*u)**2*32*Math.abs(flight.to-flight.from)
+ if(u<1)scheduleMotion()
+ else flight=null
+}
+
+// A damped spring keeps velocity continuous when the user reverses direction.
+function follow(state,target,dt,response,tolerance=.0001){
+ const offset=state.value-target
+ const impulse=state.speed+offset/response
+ const decay=Math.exp(-dt/response)
+ state.value=target+(offset+impulse*dt)*decay
+ state.speed=(state.speed-impulse*dt/response)*decay
+ if(reduce.matches||(Math.abs(state.value-target)<tolerance&&Math.abs(state.speed*response)<tolerance)){
+  state.value=target
+  state.speed=0
+ }else scheduleMotion()
+ return state.value
+}
+
+const yaw={value:0,speed:0}
+let onLeft=false
+function turnByte(dt,placement,arc){
+ if(placement>.56)onLeft=true
+ else if(placement<.44)onLeft=false
+ const angle=follow(yaw,Number(onLeft),dt,72)
+ const bend=Math.sin(Math.PI*angle)
+ // Offset the three layers near the midpoint so they never all turn edge-on.
+ layers.forEach((layer,i)=>{
+  const phase=angle+[0,-.115,.115][i]*bend
+  const rise=[0,16,7][i]*arc
+  layer.style.transform=`translate3d(0,${-rise}px,0) rotateY(${phase*180}deg)`
+ })
+ const tilt=4*Math.sin(2*Math.PI*angle)*bend
+ return `translateY(${-4*bend*bend}%) rotate(${tilt}deg)`
+}
+
+// Cache document coordinates so animation frames only update transforms.
+function measure(){
+ const box=home.getBoundingClientRect()
+ const w=document.documentElement.clientWidth,h=innerHeight
+ const tops=areas.map(area=>area.section.getBoundingClientRect().top+scrollY)
+ const end=tops[1]
+ const origin=box.top+scrollY
+ const start=Math.max(0,origin+box.height*.5-h*.56)
+ const finish=Math.max(start+1,end-h*.48)
+ geometry={box,w,h,tops,origin,start,finish,bottom:document.documentElement.scrollHeight-h}
+ island.style.width=box.width+'px'
+ scheduleMotion()
+}
+
+function moveIsland(now){
+ queued=false
+ const {box,w,h,tops,origin,start,finish,bottom}=geometry
+ const mobile=w<=850
+ const scroll=Math.max(0,scrollY)
+ const target=Math.min(scroll,finish)
+ const elapsed=now-lastFrame
+ const dt=lastFrame===undefined||elapsed>80?16:Math.min(48,elapsed)
+ lastFrame=now
+ if(scrollMotion.value===null)scrollMotion.value=target
+ const position=follow(scrollMotion,target,dt,50,.05)
+ const progress=Math.max(0,Math.min(1,(position-start)/(finish-start)))
+ const t=reduce.matches?Number(progress>=.55):progress*progress*(3-2*progress)
+ const arc=Math.sin(Math.PI*t)
+ // The footer can be shorter than the viewport, especially on tablets.
+ let next=0
+ for(let i=1;i<areas.length;i++){
+  const top=tops[i]-scroll
+  if(top<=h*(i===3 ? .68 : .48))next=i
+ }
+ if(scroll>=bottom-2)next=3
+ const compact=scroll>(floating?24:64)
+ if(compact!==floating){
+  floating=compact
+  header.classList.toggle('floating',compact)
+ }
+ if(next!==active)links.forEach((link,i)=>{
+  if(i===next)link.setAttribute('aria-current','location')
+  else link.removeAttribute('aria-current')
+ })
+ const mini=next!==0
+ if(next!==active){
+  flyTo(next,now)
+  enterArea(next)
+ }
+ updateFlight(now)
+ const size=mobile?Math.min(108,w*.3):176
+ const edge=mobile?10:22
+ const dockX=edge+(w-size-2*edge)*(1-side)
+ const x=box.left*(1-t)+dockX*t
+ const y=(origin-Math.min(position,start))*(1-t)+(h-size*15/16-edge-lift)*t
+ const scale=1+(size/box.width-1)*t
+ const pose=turnByte(dt,t*side,arc)
+ island.style.transform=`translate3d(${x}px,${y}px,0) scale(${scale}) translate(50%,50%) rotate(${arc*4}deg) ${pose} translate(-50%,-50%)`
+ sky.style.transform=`translateY(${reduce.matches?0:position*.18}px)`
+
+ if(!speech.classList.contains('visible'))return
+ const width=speech.offsetWidth,height=speech.offsetHeight
+ speech.classList.toggle('on-left',mini&&stops[next].left)
+ const bubbleX=stops[next].left?edge+size+8:w-size-edge-8-width
+ const left=mini?bubbleX:
+  Math.min(w-width-12,mobile?x+(box.width*scale-width)/2:x+box.width*.02)
+ const top=mini?h-edge-stops[next].lift-Math.max(size*.82,height)-10:
+  y+(mobile?-height-20:box.height*.16*scale-height)
+ speech.style.transform=`translate3d(${left}px,${Math.max(mini?6:mobile?106:96,top)}px,0)`
+}
+function scheduleMotion(){
+ if(!queued){queued=true;requestAnimationFrame(moveIsland)}
+}
+addEventListener('scroll',scheduleMotion,{passive:true})
+addEventListener('resize',measure)
+reduce.onchange=scheduleMotion
+new ResizeObserver(measure).observe(document.querySelector('main'))
+measure()
+
+const filters=document.querySelectorAll('.filters button')
+filters.forEach(filter=>filter.onclick=()=>{
+ filters.forEach(item=>item.setAttribute('aria-pressed',item===filter))
+ prints.forEach(item=>item.hidden=filter!==filters[0]&&item.dataset.kind!==filter.textContent)
+})
+
+
+const form=document.querySelector('#contact')
+const send=form.querySelector('button')
+const receipt=document.querySelector('#receipt')
+let verification='',widget
+async function prepareContact(){
+ try{
+  if(location.protocol==='file:')throw Error()
+  const response=await fetch('/api/contact')
+  if(!response.ok)throw Error()
+  const {siteKey}=await response.json()
+  await new Promise((resolve,reject)=>{
+   const script=document.createElement('script')
+   script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+   script.onload=resolve
+   script.onerror=reject
+   document.head.append(script)
+  })
+  widget=window.turnstile.render('#challenge',{
+   sitekey:siteKey,size:'flexible',theme:'dark',action:'contact',
+   callback:token=>{
+    verification=token
+    send.disabled=false
+    if(receipt.textContent.startsWith('Verifikasi'))receipt.textContent=''
+   },
+   'expired-callback':()=>{verification='';send.disabled=true},
+   'error-callback':()=>{verification='';send.disabled=true;receipt.textContent='Verifikasi gagal. Muat ulang halaman.'}
+  })
+ }catch{
+  receipt.textContent='Formulir belum tersedia. Coba lagi nanti.'
+ }
+}
+const contactObserver=new IntersectionObserver(entries=>{
+ if(entries.some(entry=>entry.isIntersecting)){
+  contactObserver.disconnect()
+  prepareContact()
+ }
+},{rootMargin:'350px'})
+contactObserver.observe(form)
+form.addEventListener('submit',async event=>{
+ event.preventDefault()
+ if(!verification||send.disabled)return
+ send.disabled=true
+ receipt.textContent='Mengirim pesan…'
+ const data=Object.fromEntries(new FormData(form))
+ try{
+  const result=await fetch('/api/contact',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({...data,token:verification}),signal:AbortSignal.timeout(20000)
+  })
+  if(!result.ok||!(await result.json()).sent)throw Error()
+  form.reset()
+  receipt.textContent='Pesan diterima untuk dikirim. Terima kasih!'
+ }catch{
+  receipt.textContent='Pengiriman belum terkonfirmasi. Periksa isian dan coba lagi.'
+ }finally{
+  verification=''
+  window.turnstile.reset(widget)
+ }
+})
