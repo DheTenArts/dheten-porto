@@ -21,3 +21,7 @@ pixel-hero.css
 kebutuhan/ekspor.py
 kebutuhan/DheTen.png
 kebutuhan/pratinjau/
+
+# Local server and tests, deployed separately from the public repository
+/api/
+/tests/

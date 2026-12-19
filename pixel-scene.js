@@ -242,6 +242,35 @@
   drawKeyboard(art);
   drawDeveloper(art);
 
+  const stories = [...document.querySelectorAll('.stories article')];
+  const choices = [...document.querySelectorAll('.chapters button')];
+  const pin = document.querySelector('.studio-pin');
+  const byte = new Image();
+  const closed = new Image();
+  let chapter = 0;
+  let inView = true;
+  const palette = ['#180e39', '#392573', '#7959c2', '#bb9bee', '#85ffff', '#ffbb9c'];
+
+  function drawMonitorArt(seconds) {
+    if (chapter === 0) {
+      if (Math.floor(seconds * 2) % 2 === 0) rect(screen, 203, 130, 4, 2, colors.lavender);
+      return;
+    }
+    rect(screen, 181, 96, 87, 40, colors.screen);
+    if (chapter === 1) {
+      palette.forEach((color, i) => {
+        const x = 186 + i * 13;
+        rect(screen, x, 103, 11, 24, color);
+        if (i === Math.floor(seconds * 1.3) % palette.length)
+          rect(screen, x, 129, 11, 2, '#fff');
+      });
+    } else {
+      const sprite = seconds % 3.5 > 3.32 ? closed : byte;
+      screen.imageSmoothingEnabled = false;
+      if (sprite.naturalWidth) screen.drawImage(sprite, 203, 97, 44, 38);
+    }
+  }
+
   function drawFrame(seconds) {
     screen.clearRect(0, 0, canvas.width, canvas.height);
     screen.drawImage(background, 0, 0);
@@ -256,8 +285,7 @@
       }
     });
 
-    const blink = Math.floor(seconds * 2) % 2 === 0;
-    if (blink) rect(screen, 203, 130, 4, 2, colors.lavender);
+    drawMonitorArt(seconds);
 
     for (const delay of [0, 0.48]) {
       const rise = (seconds * 0.7 + delay) % 1;
@@ -289,9 +317,58 @@
   function syncAnimation() {
     cancelAnimationFrame(animationId);
     previousTick = undefined;
-    if (!reducedMotion.matches && !document.hidden) {
+    if (inView && !reducedMotion.matches && !document.hidden) {
       animationId = requestAnimationFrame(animate);
     }
+  }
+
+  if (stories.length) {
+    byte.onload = closed.onload = () => drawFrame(elapsed / 1000);
+    byte.src = 'kebutuhan/identitas/logo.png';
+    closed.src = 'kebutuhan/identitas/kedip.png';
+    const descriptions = [
+      'Studio pixel DheTen dengan pemandangan kota saat senja',
+      'Palet ungu, biru es, dan jingga di monitor studio',
+      'Byte berkedip di monitor studio'
+    ];
+    function focusLine() {
+      if (innerWidth > 850 || getComputedStyle(pin).position !== 'sticky')
+        return innerHeight * .5;
+      return (innerHeight + 70 + pin.offsetHeight) / 2;
+    }
+    function center(story) {
+      const box = story.getBoundingClientRect();
+      return box.top + box.height / 2;
+    }
+    function updateStory() {
+      const focus = focusLine();
+      const points = stories.map(center);
+      const next = points.reduce((best, point, i) =>
+        Math.abs(point - focus) < Math.abs(points[best] - focus) ? i : best, 0);
+      const progress = Math.max(0, Math.min(1, (focus - points[0]) / (points[2] - points[0])));
+      canvas.style.transform = reducedMotion.matches ? 'none' :
+        'scale(' + (1 + 1.4 * progress * progress * (3 - 2 * progress)) + ')';
+      if (chapter !== next) {
+        chapter = next;
+        choices.forEach((button, i) => button.setAttribute('aria-pressed', String(i === next)));
+        canvas.setAttribute('aria-label', descriptions[next]);
+        drawFrame(elapsed / 1000);
+      }
+    }
+    choices.forEach((button, i) => button.addEventListener('click', () => {
+      window.scrollBy({top: center(stories[i]) - focusLine(),
+        behavior: reducedMotion.matches ? 'instant' : 'smooth'});
+    }));
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncAnimation();
+      if (inView) updateStory();
+    });
+    observer.observe(canvas);
+    window.addEventListener('scroll', () => { if (inView) updateStory(); }, {passive:true});
+    window.addEventListener('resize', updateStory);
+    reducedMotion.addEventListener('change', updateStory);
+    updateStory();
   }
 
   reducedMotion.addEventListener('change', syncAnimation);
