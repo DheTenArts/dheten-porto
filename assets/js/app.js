@@ -203,7 +203,7 @@ function silenceByte(){
 function enterArea(next){
  const crossing=flight&&flight.from!==flight.to
  active=next
- if(phone.matches||scrollingUp)return silenceByte()
+ if(phone.matches||(scrollingUp&&next!==0))return silenceByte()
  clearTimeout(nextTimer)
  clearTimeout(hideTimer)
  clearTimeout(swapTimer)
@@ -305,7 +305,7 @@ function moveIsland(now){
  const scroll=Math.max(0,scrollY)
  const currentScroll=Math.min(scroll,Math.max(0,bottom))
  if(currentScroll!==lastScroll){
-  if(currentScroll<lastScroll&&!scrollingUp)silenceByte()
+  if(active>0&&currentScroll<lastScroll&&!scrollingUp)silenceByte()
   scrollingUp=currentScroll<lastScroll
   lastScroll=currentScroll
  }
