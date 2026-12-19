@@ -305,17 +305,7 @@ nav a{transition:color .2s,box-shadow .2s}
  from{transform:translate3d(165%,0,0)}
  to{transform:translate3d(-165%,0,0)}
 }
-.prints.paused .film img,.prints button:focus-visible .film img,
-html:has(.viewer[open]) .film img{animation-play-state:paused}
-.preview-tools{display:flex;align-items:center;justify-content:center;gap:14px}
-#pause-previews{height:40px;width:40px}
-#pause-previews:before{content:"";width:5px;height:14px;border-inline:4px solid currentColor}
-.gallery-tools:has(+ .paused) #pause-previews:before{
- width:0;height:0;border:8px solid transparent;border-left:13px solid currentColor;
- border-right:0;margin-left:3px
-}
 @media(prefers-reduced-motion:reduce){
- #pause-previews{display:none}
  .film img{animation:none}
  .film img:nth-child(2){transform:translateX(110%)}
  .film img:last-child{transform:translateX(-110%)}

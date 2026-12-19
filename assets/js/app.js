@@ -61,14 +61,6 @@ function showPrint(step){
  }
 }
 
-const pausePreviews=document.querySelector('#pause-previews')
-pausePreviews.onclick=()=>{
- const paused=document.querySelector('.prints').classList.toggle('paused')
- const label=paused?'Putar pratinjau':'Jeda pratinjau'
- pausePreviews.title=label
- pausePreviews.setAttribute('aria-label',label)
-}
-
 prints.forEach(album=>{
  const film=album.querySelector('.film')
  const images=[...film.querySelectorAll('img')]
