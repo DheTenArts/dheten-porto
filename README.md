@@ -1,19 +1,23 @@
-# Portofolio DheTen
+# DheTen
 
-Galeri pixel art dan portofolio interaktif DheTen. Byte, maskot komputer di pulau melayang, mengikuti pengunjung dari beranda ke galeri, studio, dan kotak pos.
+[**Kunjungi portofolio**](https://dheten-porto.vercel.app/)
 
-## Menjalankan situs
+Halo, aku DheTen. Aku menggambar kota saat senja, karakter kecil, dan pulau melayang. Di portofolio ini, kamu bisa melihat karya-karyaku sambil ditemani Byte, komputer mungil yang tinggal di pulau ungu.
 
-Buka `index.html` di browser. Situs memakai HTML, CSS, JavaScript, Canvas, dan Web Audio tanpa dependensi eksternal.
+<p align="center">
+  <img src="kebutuhan/galeri/lanskap/senja.png" width="28%" alt="Sisa Senja, matahari jingga di balik gedung kota">
+  <img src="kebutuhan/galeri/karakter/luna.png" width="28%" alt="Luna, robot kucing ungu">
+  <img src="kebutuhan/galeri/isometrik/prisma.png" width="28%" alt="Prisma Es, kristal biru di atas alas isometrik">
+</p>
 
-## Build
+## [Galeri pixel](https://dheten-porto.vercel.app/#proyek)
 
-Jalankan `node build.mjs` dari direktori proyek. Build menyalin file web dan gambar PNG yang dirujuk HTML dan CSS ke `dist/`. Direktori keluaran dibuat ulang pada setiap build.
+Pilih **Lanskap**, **Karakter**, atau **Isometrik** untuk menjelajahi koleksi. Buka gambar untuk melihat detailnya, lalu gunakan tombol panah untuk berpindah karya.
 
-## Publikasi
+## [Di balik layar](https://dheten-porto.vercel.app/#tentang)
 
-Repo publik berisi tampilan dan aset web. Formulir membutuhkan layanan kontak yang dikelola terpisah. Build statis dapat dilihat tanpa layanan itu. Deployment produksi dilakukan lewat Vercel CLI dari salinan lokal yang memiliki fungsi kontak.
+Saat kamu menggulir halaman, tampilan studio mendekat ke monitor. Di sana kamu bisa melihat palet warna yang kupakai dan bagaimana dua gambar sederhana membuat Byte berkedip.
 
-## Mengganti karya
+## [Kotak Pos DheTen](https://dheten-porto.vercel.app/#kontak)
 
-Ubah elemen di bagian `.prints` dalam `index.html`. Simpan PNG di `kebutuhan/galeri/` dan sesuaikan judul, deskripsi alt serta kategori filter.
+Aku terbuka untuk kolaborasi pixel art, ilustrasi karakter, dan proyek web interaktif.
