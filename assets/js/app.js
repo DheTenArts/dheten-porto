@@ -424,16 +424,44 @@ form.addEventListener('submit',async event=>{
  }
 })
 
-// One passenger per trip. Replace these examples with approved quotes before changing the label.
-const passengers=[
+// Each passenger speaks once per trip. Replace these examples with approved quotes before changing the label.
+const testimonials=[
+ ['Raka','Jaket merah karakterku tetap kelihatan jelas di ukuran 16 piksel.'],
+ ['Sora','Aku cuma kirim foto warung nenek. Toples kerupuknya ikut digambar!'],
+ ['Tari','Animasi jalan si rubah pas banget dengan tempo musik gim kami.'],
+ ['Dito','Ikon pedang dan belati sekarang gampang dibedakan di layar HP.'],
+ ['Ayu','DheTen kasih dua pilihan palet. Kami langsung sepakat pilih ungu.'],
+ ['Juno','File per layer bikin aku gampang mengganti warna kostum sendiri.'],
+ ['Mika','Emote panik buatan DheTen paling sering dipakai di kanal kami.'],
+ ['Rio','Baru lihat sketsa pertama, aku langsung kenal gang rumahku.'],
+ ['Kira','Revisi ekspresi cuma sekali. Sekarang si naga kelihatan ngantuk!'],
+ ['Arga','Ubin rumputnya nyambung mulus waktu kupasang di peta.'],
+ ['Nia','Aku suka cara DheTen menggambar pantulan neon di genangan air.'],
+ ['Yuda','Sprite langsung cocok dengan grid kami. Tinggal impor dan jalan.'],
+ ['Rani','Ada kupu-kupu kecil di layar judul. Anak tim baru sadar kemarin.'],
+ ['Alif','DheTen rajin kirim progres, jadi revisinya bisa dicicil dari awal.'],
+ ['Vina','Avatar tokoku punya poni miring persis seperti foto referensiku.'],
  ['Nara','Sketsa kucingku jadi sprite yang bisa menguap. Pas sekali!'],
  ['Bima','DheTen bikin lampu kotaku berkedip pelan. Suasananya jadi hangat.'],
  ['Lila','Aku minta warna senja. Hasilnya mirip langit di kampungku.']
 ]
+const windowsFromFront=[13,110,218,315]
+const queue=[]
+function boardPassengers(){
+ if(!queue.length){
+  queue.push(...testimonials)
+  for(let i=queue.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1))
+   ;[queue[i],queue[j]]=[queue[j],queue[i]]
+  }
+ }
+ return queue.splice(0,windowsFromFront.length-1)
+}
+let passengers,pausedAt
 const railway=document.querySelector('.railway')
 const train=railway.querySelector('.train')
 const chat=railway.querySelector('.train-chat')
-let trackWidth,trainWidth,chatWidth,tripFrame,tripStart,tripNumber=0
+let trackWidth,trainWidth,chatWidth,tripFrame,tripStart
 function measureTrain(){
  trackWidth=railway.clientWidth
  trainWidth=train.offsetWidth
@@ -441,40 +469,42 @@ function measureTrain(){
 }
 new ResizeObserver(measureTrain).observe(railway)
 function drive(now){
- tripStart??=now
- const t=(now-tripStart)/1000
- if(t>=20){
+ if(tripStart===null){
+  passengers=boardPassengers()
   tripStart=now
-  tripNumber=(tripNumber+1)%passengers.length
-  return drive(now)
  }
+ const t=(now-tripStart)/1000
+ // Five seconds of speech and three seconds of silence per window.
+ const slot=Math.floor(t/8)
+ const passenger=slot>0
+ const elapsed=t%8
+ const visible=slot<=passengers.length&&elapsed<5
+ const end=passengers.length*8+5
  const unit=trainWidth/358
  const w=trackWidth
- // Window positions in the original 358px sprite, measured from its nose.
- const cab=13*unit,seat=139*unit
- const lerp=(a,b,f)=>a+(b-a)*f
- let front
- if(reduce.matches)front=w*.5+cab
- else if(t<5)front=lerp(w*.32,w*.62,t/5)+cab
- else if(t<8)front=lerp(w*.62+cab,w*.62+seat,(t-5)/3)
- else if(t<13)front=lerp(w*.62,w*.81,(t-8)/5)+seat
- else if(t<18)front=lerp(w*.81+seat,w+trainWidth,(t-13)/5)
- else front=lerp(0,w*.32+cab,(t-18)/2)
+ const startX=w*.32+windowsFromFront[0]*unit
+ const endX=w*.79+windowsFromFront.at(-1)*unit
+ const speed=(endX-startX)/end
+ const distance=w+trainWidth
+ const front=reduce.matches?w*.5+windowsFromFront[0]*unit:(startX+speed*t)%distance
+ if(t>=distance/speed){
+  tripStart=null
+  return drive(now)
+ }
  train.style.transform='translateX('+(front-trainWidth)+'px)'
- const passenger=t>=8
- const elapsed=passenger?t-8:t
- const visible=elapsed<5
- if(visible&&chat.getAttribute('aria-hidden')==='true'){
-  const [name,quote]=passengers[tripNumber]
+ if(visible&&chat.dataset.slot!==String(slot)){
+  chat.dataset.slot=slot
+  const [name,quote]=passengers[slot-1]||[]
   chat.classList.toggle('passenger',passenger)
   chat.querySelector('strong').textContent=passenger?name+' · Testimoni fiktif':'DheTen · Masinis'
   chat.querySelector('span').textContent=passenger?quote:'Tiket siap? Yuk, dengar cerita teman-teman di gerbong belakang!'
   chat.setAttribute('aria-hidden','false')
  }else if(!visible&&chat.getAttribute('aria-hidden')==='false'){
+  delete chat.dataset.slot
   chat.setAttribute('aria-hidden','true')
  }
  if(visible){
-  const x=reduce.matches?w/2:front-(passenger?seat:cab)
+  const x=reduce.matches?w/2:front-windowsFromFront[slot]*unit
   const left=Math.max(16,Math.min(w-chatWidth-16,x-chatWidth/2))
   chat.style.transform='translateX('+left+'px)'
   chat.style.setProperty('--tail',(x-left-8)+'px')
@@ -484,7 +514,15 @@ function drive(now){
 }
 new IntersectionObserver(([entry])=>{
  cancelAnimationFrame(tripFrame)
- tripStart=null
+ if(entry.intersectionRatio<.9){
+  if(tripStart!=null)pausedAt=performance.now()
+  return
+ }
+ if(pausedAt!=null){
+  tripStart+=performance.now()-pausedAt
+  pausedAt=null
+ }else tripStart=null
+ delete chat.dataset.slot
  chat.style.opacity=0
  chat.setAttribute('aria-hidden','true')
  if(entry.intersectionRatio>=.9){
