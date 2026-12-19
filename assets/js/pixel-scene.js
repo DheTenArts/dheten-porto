@@ -324,8 +324,8 @@
 
   if (stories.length) {
     byte.onload = closed.onload = () => drawFrame(elapsed / 1000);
-    byte.src = 'kebutuhan/identitas/logo.png';
-    closed.src = 'kebutuhan/identitas/kedip.png';
+    byte.src = 'assets/img/identitas/logo.png';
+    closed.src = 'assets/img/identitas/kedip.png';
     const descriptions = [
       'Studio pixel DheTen dengan pemandangan kota saat senja',
       'Palet ungu, biru es, dan jingga di monitor studio',

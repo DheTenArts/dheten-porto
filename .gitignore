@@ -8,19 +8,9 @@ dist/
 __pycache__/
 .DS_Store
 # Local drawing masters and demo files
-kebutuhan/**/*.aseprite
-kebutuhan/**/*.ora
-kebutuhan/**/*.gpl
-kebutuhan/**/*.md
-kebutuhan/generator/
-kebutuhan/studio/*.aseprite
-kebutuhan/pulau/Island.png
+kebutuhan-asperite/
 tes.html
-pixel-hero.css
-
-kebutuhan/ekspor.py
-kebutuhan/DheTen.png
-kebutuhan/pratinjau/
+assets/css/pixel-hero.css
 
 # Local server and tests, deployed separately from the public repository
 /api/

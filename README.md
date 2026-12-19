@@ -5,9 +5,9 @@
 Halo, aku DheTen. Aku menggambar kota saat senja, karakter kecil, dan pulau melayang. Di portofolio ini, kamu bisa melihat karya-karyaku sambil ditemani Byte, komputer mungil yang tinggal di pulau ungu.
 
 <p align="center">
-  <img src="kebutuhan/galeri/lanskap/senja.png" width="28%" alt="Sisa Senja, matahari jingga di balik gedung kota">
-  <img src="kebutuhan/galeri/karakter/luna.png" width="28%" alt="Luna, robot kucing ungu">
-  <img src="kebutuhan/galeri/isometrik/prisma.png" width="28%" alt="Prisma Es, kristal biru di atas alas isometrik">
+  <img src="assets/img/galeri/lanskap/senja.png" width="28%" alt="Sisa Senja, matahari jingga di balik gedung kota">
+  <img src="assets/img/galeri/karakter/luna.png" width="28%" alt="Luna, robot kucing ungu">
+  <img src="assets/img/galeri/isometrik/prisma.png" width="28%" alt="Prisma Es, kristal biru di atas alas isometrik">
 </p>
 
 ## [Galeri pixel](https://dheten-porto.vercel.app/#proyek)

@@ -1,12 +1,16 @@
 import { copyFile, mkdir, readFile, rm } from 'node:fs/promises'
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
-const files = new Set(['index.html', 'style.css', 'app.js', 'pixel-scene.js'])
-for (const source of ['index.html', 'style.css']) {
+const sources = ['index.html', 'assets/css/style.css', 'assets/js/app.js', 'assets/js/pixel-scene.js']
+const files = new Set(sources)
+for (const source of sources) {
   const text = await readFile(source, 'utf8')
-  for (const [path] of text.matchAll(/kebutuhan\/[\w/-]+\.png/g)) files.add(path)
+  const base = source.endsWith('.css') ? dirname(source) : '.'
+  for (const [path] of text.matchAll(/(?:assets|\.\.)\/img\/[\w/-]+\.png/g)) {
+    files.add(join(base, path))
+  }
 }
 
 // Publish only the web page and referenced graphics. Keep editable masters out of dist.
