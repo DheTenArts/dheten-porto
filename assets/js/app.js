@@ -261,19 +261,16 @@ function follow(state,target,dt,response,tolerance=.0001){
 
 const yaw={value:0,speed:0}
 let onLeft=false
-function turnByte(dt,placement,arc){
+function turnByte(dt,placement){
  if(placement>.56)onLeft=true
  else if(placement<.44)onLeft=false
  const angle=follow(yaw,Number(onLeft),dt,72)
  const bend=Math.sin(Math.PI*angle)
- // Offset the three layers near the midpoint so they never all turn edge-on.
- layers.forEach((layer,i)=>{
-  const phase=angle+[0,-.115,.115][i]*bend
-  const rise=[0,16,7][i]*arc
-  layer.style.transform=`translate3d(0,${-rise}px,0) rotateY(${phase*180}deg)`
- })
+ // Flip the complete sprite at the apex of a small hop. Never turn a layer edge-on.
+ const direction=angle<.5?1:-1
  const tilt=4*Math.sin(2*Math.PI*angle)*bend
- return `translateY(${-4*bend*bend}%) rotate(${tilt}deg)`
+ const squash=1-.08*bend*bend
+ return `translateY(${-5*bend*bend}%) rotate(${tilt}deg) scaleX(${direction*squash})`
 }
 
 // Cache document coordinates so animation frames only update transforms.
@@ -332,7 +329,8 @@ function moveIsland(now){
  const x=box.left*(1-t)+dockX*t
  const y=(origin-Math.min(position,start))*(1-t)+(h-size*15/16-edge-lift)*t
  const scale=1+(size/box.width-1)*t
- const pose=turnByte(dt,t*side,arc)
+ const pose=turnByte(dt,t*side)
+ island.classList.toggle('compact-art',box.width*scale<256)
  island.style.transform=`translate3d(${x}px,${y}px,0) scale(${scale}) translate(50%,50%) rotate(${arc*4}deg) ${pose} translate(-50%,-50%)`
  sky.style.transform=`translateY(${reduce.matches?0:position*.18}px)`
 
@@ -341,10 +339,10 @@ function moveIsland(now){
  speech.classList.toggle('on-left',mini&&stops[next].left)
  const bubbleX=stops[next].left?edge+size+8:w-size-edge-8-width
  const left=mini?bubbleX:
-  Math.min(w-width-12,mobile?x+(box.width*scale-width)/2:x+box.width*.02)
+  Math.max(12,Math.min(w-width-12,mobile?x+(box.width*scale-width)/2:x+box.width*.02))
  const top=mini?h-edge-stops[next].lift-Math.max(size*.82,height)-10:
-  y+(mobile?-height-20:box.height*.16*scale-height)
- speech.style.transform=`translate3d(${left}px,${Math.max(mini?6:mobile?106:96,top)}px,0)`
+  y+(mobile?-height-18:box.height*.105*scale-height-14)
+ speech.style.transform=`translate3d(${left}px,${Math.max(mini?6:mobile?106:80,top)}px,0)`
 }
 function scheduleMotion(){
  if(!queued){queued=true;requestAnimationFrame(moveIsland)}
