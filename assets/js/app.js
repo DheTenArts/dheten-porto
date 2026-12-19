@@ -424,40 +424,40 @@ form.addEventListener('submit',async event=>{
  }
 })
 
-// Each passenger speaks once per trip. Replace these examples with approved quotes before changing the label.
-const testimonials=[
- ['Raka','Jaket merah karakterku tetap kelihatan jelas di ukuran 16 piksel.'],
- ['Sora','Aku cuma kirim foto warung nenek. Toples kerupuknya ikut digambar!'],
- ['Tari','Animasi jalan si rubah pas banget dengan tempo musik gim kami.'],
- ['Dito','Ikon pedang dan belati sekarang gampang dibedakan di layar HP.'],
- ['Ayu','DheTen kasih dua pilihan palet. Kami langsung sepakat pilih ungu.'],
- ['Juno','File per layer bikin aku gampang mengganti warna kostum sendiri.'],
- ['Mika','Emote panik buatan DheTen paling sering dipakai di kanal kami.'],
- ['Rio','Baru lihat sketsa pertama, aku langsung kenal gang rumahku.'],
- ['Kira','Revisi ekspresi cuma sekali. Sekarang si naga kelihatan ngantuk!'],
- ['Arga','Ubin rumputnya nyambung mulus waktu kupasang di peta.'],
- ['Nia','Aku suka cara DheTen menggambar pantulan neon di genangan air.'],
- ['Yuda','Sprite langsung cocok dengan grid kami. Tinggal impor dan jalan.'],
- ['Rani','Ada kupu-kupu kecil di layar judul. Anak tim baru sadar kemarin.'],
- ['Alif','DheTen rajin kirim progres, jadi revisinya bisa dicicil dari awal.'],
- ['Vina','Avatar tokoku punya poni miring persis seperti foto referensiku.'],
- ['Nara','Sketsa kucingku jadi sprite yang bisa menguap. Pas sekali!'],
- ['Bima','DheTen bikin lampu kotaku berkedip pelan. Suasananya jadi hangat.'],
- ['Lila','Aku minta warna senja. Hasilnya mirip langit di kampungku.']
+// Three studio notes per trip, one per carriage.
+const pixelNotes=[
+ ['Byte','Coba lihat mata Byte. Dua garis pendek saja cukup buat kedipan.'],
+ ['Senja','Di studio, warna persik di tepi awan bikin senja terasa hangat.'],
+ ['Siluet','Coba warnai karakter serba hitam. Masih kenal dari bentuknya?'],
+ ['Kabel','Kabel headset di kaus hitam jadi lebih jelas dengan ungu muda.'],
+ ['Kaca','Dua garis putih miring bisa bikin jendela tampak mengilap.'],
+ ['Lampu','Lihat papan di atas. Titik kecilnya menyala bergantian.'],
+ ['Gerak','Geser bahu satu piksel ke atas, lalu turun. Mulai tampak bernapas?'],
+ ['Ekspresi','Turunkan satu alis satu piksel. Wajah santai bisa jadi curiga.'],
+ ['Palet','Coba gambar malam pakai tiga warna saja. Mana yang paling terang?'],
+ ['Hujan','Garis miring di bawah lampu cukup buat memberi kesan gerimis.'],
+ ['Jarak','Bikin gunung di kejauhan lebih pucat dari pohon di depan.'],
+ ['Rambut','Bayangan ungu muda bikin helai rambut putih lebih terlihat.'],
+ ['Pantulan','Pecah garis cahaya di air jadi potongan pendek untuk membuat riak.'],
+ ['Sketsa','Coba mulai dari kotak besar. Detail kecil bisa menyusul.'],
+ ['Bintang','Sisakan langit kosong di sekitar bintang paling terang.'],
+ ['Kereta','Coba hitung jendela yang warnanya beda di tiap gerbong.'],
+ ['Pohon','Coba gambar daun sebagai gumpalan dulu, lalu rapikan tepinya.'],
+ ['Ukuran','Sesekali lihat gambar di ukuran asli. Detail mana yang hilang?']
 ]
 const greetings=[
- 'Tuut tuut! Naik, yuk. Ada tiga cerita di gerbong belakang!',
- 'Kursi dekat jendela masih kosong. Mau dengar cerita penumpang?',
- 'Aku DheTen, masinismu malam ini. Yuk, kenalan sama penumpang!',
- 'Sudah duduk nyaman? Teman di sebelahmu punya cerita, lho.',
- 'Kereta berangkat! Kali ini penumpang yang cerita soal karyaku.'
+ 'Tuut tuut! Tiga catatan piksel ikut naik malam ini.',
+ 'Duduk dekat jendela, yuk. Ada catatan kecil di tiap gerbong.',
+ 'Aku DheTen, masinismu malam ini. Mau intip isi buku sketsaku?',
+ 'Siapkan pensilmu. Ada tiga ide gambar di gerbong belakang!',
+ 'Kereta berangkat! Yuk, lihat apa yang bisa dibuat dari satu piksel.'
 ]
 let greeting
 const windowsFromFront=[13,110,218,315]
 const queue=[]
-function boardPassengers(){
+function pickNotes(){
  if(!queue.length){
-  queue.push(...testimonials)
+  queue.push(...pixelNotes)
   for(let i=queue.length-1;i>0;i--){
    const j=Math.floor(Math.random()*(i+1))
    ;[queue[i],queue[j]]=[queue[j],queue[i]]
@@ -465,7 +465,7 @@ function boardPassengers(){
  }
  return queue.splice(0,windowsFromFront.length-1)
 }
-let passengers,pausedAt
+let tripNotes,pausedAt
 const railway=document.querySelector('.railway')
 const train=railway.querySelector('.train')
 const chat=railway.querySelector('.train-chat')
@@ -480,7 +480,7 @@ function drive(now){
  if(tripStart===null){
   const choices=greetings.filter(line=>line!==greeting)
   greeting=choices[Math.floor(Math.random()*choices.length)]
-  passengers=boardPassengers()
+  tripNotes=pickNotes()
   tripStart=now
  }
  const t=(now-tripStart)/1000
@@ -488,8 +488,8 @@ function drive(now){
  const slot=Math.floor(t/8)
  const passenger=slot>0
  const elapsed=t%8
- const visible=slot<=passengers.length&&elapsed<5
- const end=passengers.length*8+5
+ const visible=slot<=tripNotes.length&&elapsed<5
+ const end=tripNotes.length*8+5
  const unit=trainWidth/358
  const w=trackWidth
  const startX=w*.32+windowsFromFront[0]*unit
@@ -504,10 +504,10 @@ function drive(now){
  train.style.transform='translateX('+(front-trainWidth)+'px)'
  if(visible&&chat.dataset.slot!==String(slot)){
   chat.dataset.slot=slot
-  const [name,quote]=passengers[slot-1]||[]
+  const [topic,note]=tripNotes[slot-1]||[]
   chat.classList.toggle('passenger',passenger)
-  chat.querySelector('strong').textContent=passenger?name+' · Testimoni fiktif':'DheTen · Masinis'
-  chat.querySelector('span').textContent=passenger?quote:greeting
+  chat.querySelector('strong').textContent=passenger?'Catatan Piksel · '+topic:'DheTen · Masinis'
+  chat.querySelector('span').textContent=passenger?note:greeting
   chat.setAttribute('aria-hidden','false')
  }else if(!visible&&chat.getAttribute('aria-hidden')==='false'){
   delete chat.dataset.slot
