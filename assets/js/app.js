@@ -61,15 +61,40 @@ function showPrint(step){
  }
 }
 
+const pausePreviews=document.querySelector('#pause-previews')
+pausePreviews.onclick=()=>{
+ const paused=document.querySelector('.prints').classList.toggle('paused')
+ const label=paused?'Putar pratinjau':'Jeda pratinjau'
+ pausePreviews.title=label
+ pausePreviews.setAttribute('aria-label',label)
+}
+
 prints.forEach(album=>{
- const images=album.querySelectorAll('.film img')
+ const film=album.querySelector('.film')
+ const images=[...film.querySelectorAll('img')]
+ // Each image crosses the same path, wrapping only outside the clipped frame.
+ const duration=images.length*7
+ film.style.setProperty('--period',duration+'s')
+ images.forEach((img,i)=>{
+  const phase=(duration/2-i*7+duration)%duration
+  img.style.animationDelay='-'+phase+'s'
+ })
  const count=document.createElement('span')
  count.className='album-size'
  count.textContent=images.length+' karya'
  album.querySelector('.category').after(count)
- album.onclick=()=>{
-  works=[...images]
-  current=0
+ album.onclick=event=>{
+  works=images
+  const box=film.getBoundingClientRect()
+  const center=box.left+box.width/2
+  const distance=img=>{
+   const rect=img.getBoundingClientRect()
+   return Math.abs(rect.left+rect.width/2-center)
+  }
+  // Open the artwork under the pointer, or the central one for keyboard users.
+  current=images.includes(event.target)?images.indexOf(event.target):
+   images.reduce((best,img,i)=>distance(img)<distance(images[best])?i:best,0)
+  modal.dataset.kind=album.dataset.kind
   modal.querySelector('.viewer-kind').textContent=album.dataset.kind
   modal.querySelector('#album-name').textContent=album.querySelector('strong').textContent
   modal.querySelector('.album-desc').textContent=album.querySelector('.summary').textContent
