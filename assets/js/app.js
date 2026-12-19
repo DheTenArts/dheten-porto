@@ -190,18 +190,23 @@ function speak(){
  },5000-(reduce.matches?0:350))
 }
 
+let lastScroll=0,scrollingUp=false
+function silenceByte(){
+ clearTimeout(nextTimer)
+ clearTimeout(hideTimer)
+ clearTimeout(swapTimer)
+ swapTimer=null
+ fadeSpeech()
+}
+
 // Move the bubble only after the previous message has faded out.
 function enterArea(next){
  const crossing=flight&&flight.from!==flight.to
  active=next
+ if(phone.matches||scrollingUp)return silenceByte()
  clearTimeout(nextTimer)
  clearTimeout(hideTimer)
  clearTimeout(swapTimer)
- if(phone.matches){
-  swapTimer=null
-  fadeSpeech()
-  return
- }
  const fading=speech.classList.contains('visible')||swapTimer||speech.getAnimations().length
  fadeSpeech()
  if((fading||crossing)&&!reduce.matches){
@@ -298,6 +303,12 @@ function moveIsland(now){
  const {box,w,h,tops,origin,start,finish,bottom}=geometry
  const mobile=w<=850
  const scroll=Math.max(0,scrollY)
+ const currentScroll=Math.min(scroll,Math.max(0,bottom))
+ if(currentScroll!==lastScroll){
+  if(currentScroll<lastScroll&&!scrollingUp)silenceByte()
+  scrollingUp=currentScroll<lastScroll
+  lastScroll=currentScroll
+ }
  const target=Math.min(scroll,finish)
  const elapsed=now-lastFrame
  const dt=lastFrame===undefined||elapsed>80?16:Math.min(48,elapsed)
