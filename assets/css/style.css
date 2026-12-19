@@ -206,10 +206,12 @@ nav a{transition:color .2s,box-shadow .2s}
  @keyframes letter{50%{transform:translateY(-4%)}}
 }
 .post-copy h2{margin:18px 0 28px}
-#post-title img{display:block;width:100%;max-width:488px;height:auto;filter:drop-shadow(0 3px #7959c2) drop-shadow(0 4px #160c31)}
+.gallery-title img,#post-title img{display:block;width:100%;max-width:488px;height:auto;filter:drop-shadow(0 3px #7959c2) drop-shadow(0 4px #160c31)}
 .post-copy p{font:normal 18px/1.6 Arial,sans-serif;max-width:455px;margin:0 0 28px}
 .return{display:block;width:fit-content;margin:auto;padding:12px 18px;text-shadow:0 2px #180e39}
+.gallery-title img{max-width:385px}
 @media(max-width:850px){
+ .gallery-title img{max-width:308px}
  .post-office{grid-template-columns:100%;gap:26px;text-align:center;padding:38px 0 16px}
  .mail-art{max-width:282px}
  #post-title img{margin:auto;max-width:366px}
