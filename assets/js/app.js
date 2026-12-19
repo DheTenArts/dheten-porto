@@ -330,7 +330,6 @@ function moveIsland(now){
  const y=(origin-Math.min(position,start))*(1-t)+(h-size*15/16-edge-lift)*t
  const scale=1+(size/box.width-1)*t
  const pose=turnByte(dt,t*side)
- island.classList.toggle('compact-art',box.width*scale<256)
  island.style.transform=`translate3d(${x}px,${y}px,0) scale(${scale}) translate(50%,50%) rotate(${arc*4}deg) ${pose} translate(-50%,-50%)`
  sky.style.transform=`translateY(${reduce.matches?0:position*.18}px)`
 
