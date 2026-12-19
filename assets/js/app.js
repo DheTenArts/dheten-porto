@@ -519,7 +519,7 @@ function drive(now){
   chat.dataset.slot=slot
   const [topic,note]=tripNotes[slot-1]||[]
   chat.classList.toggle('passenger',passenger)
-  chat.querySelector('strong').textContent=passenger?'Catatan Piksel · '+topic:'DheTen · Masinis'
+  chat.querySelector('strong').textContent=passenger?topic+' · Catatan Piksel':'DheTen · Masinis'
   chat.querySelector('span').textContent=passenger?note:greeting
   chat.setAttribute('aria-hidden','false')
  }else if(!visible&&chat.getAttribute('aria-hidden')==='false'){
