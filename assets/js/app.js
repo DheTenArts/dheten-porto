@@ -338,7 +338,7 @@ function moveIsland(now){
  speech.classList.toggle('on-left',mini&&stops[next].left)
  const bubbleX=stops[next].left?edge+size+8:w-size-edge-8-width
  const left=mini?bubbleX:
-  Math.max(12,Math.min(w-width-12,mobile?x+(box.width*scale-width)/2:x+box.width*.02))
+  Math.max(12,Math.min(w-width-12,mobile?x+(box.width*scale-width)/2:Math.max(w*.52,x+box.width*.38-width)))
  const top=mini?h-edge-stops[next].lift-Math.max(size*.82,height)-10:
   y+(mobile?-height-18:box.height*.105*scale-height-14)
  speech.style.transform=`translate3d(${left}px,${Math.max(mini?6:mobile?106:80,top)}px,0)`

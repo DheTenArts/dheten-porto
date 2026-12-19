@@ -29,7 +29,8 @@ p{color:#d3cfea;font-size:18px;line-height:1.65;max-width:430px;margin:18px 0 34
 .cta{display:inline-flex;gap:12px;padding:16px 22px;background:var(--blue);color:#151533;box-shadow:0 5px #4198bf,0 9px #160d38}
 .cta:hover{background:white;color:#151533}
 .more{margin-left:26px}
-figure{position:relative;width:56%;margin-right:-4%;aspect-ratio:256/240}
+@media(min-width:851px){.wrap{min-height:max(580px,100svh);padding:110px 0 50px}}
+figure{position:relative;width:min(46%,max(380px,100svh - 180px));margin:0 2% 0 auto;aspect-ratio:256/240}
 #island > *{position:absolute;inset:0;width:100%;transition:translate .35s}
 @keyframes float{50%{translate:0 -7px}}
 .down{position:absolute;z-index:1;bottom:3%;left:49%;font:36px monospace;color:var(--blue)}
@@ -47,7 +48,7 @@ p{font-size:16px;margin:15px auto 24px}
 .cta,.more{font-size:14px}
 .cta{padding:13px;gap:7px}
 .more{margin-left:10px}
-figure{width:min(105%,480px);margin:148px 0 0}
+figure{width:min(92%,400px);margin:148px 0 0}
 #beranda:after{background-size:900px auto}
 .down{display:none}
 }
