@@ -37,30 +37,82 @@ sound.onclick=async()=>{
 }
 
 const prints=[...document.querySelectorAll('.prints button')]
-const modal=document.querySelector('dialog')
-const preview=modal.querySelector('img')
-let selected
+const modal=document.querySelector('.viewer')
+const reel=modal.querySelector('.reel')
+const preview=reel.querySelector('.current-art')
+const neighbors=reel.querySelectorAll('button img')
+const total=document.querySelector('#total')
+let works=[],current=0
+
 function showPrint(step){
- const items=prints.filter(item=>!item.hidden)
- const n=(items.indexOf(selected)+step+items.length)%items.length
- selected=items[n]
- preview.src=selected.firstElementChild.src
- preview.alt=selected.firstElementChild.alt
- modal.querySelector('h2').textContent=selected.textContent
- modal.querySelector('output').textContent=selected.dataset.kind+' · '+(n+1)+' / '+items.length
+ const count=works.length
+ current=(current+step+count)%count
+ const art=works[current]
+ preview.src=art.src
+ preview.alt=art.alt
+ neighbors[0].src=works[(current+count-1)%count].src
+ neighbors[1].src=works[(current+1)%count].src
+ modal.querySelector('output').textContent=(current+1)+' / '+count
+ modal.querySelector('.caption h3').textContent=art.dataset.title
+ modal.querySelector('.caption p').textContent=art.dataset.story
+ modal.querySelector('.specs span').textContent=art.naturalWidth+' × '+art.naturalHeight+' px'
+ if(step&&!reduce.matches){
+  preview.animate([{opacity:.5,transform:'translateX('+step*22+'px)'},{opacity:1,transform:'none'}],{duration:230,easing:'ease-out'})
+ }
 }
-prints.forEach(item=>item.onclick=()=>{
- selected=item
- showPrint(0)
- modal.showModal()
+
+prints.forEach(album=>{
+ const images=album.querySelectorAll('.film img')
+ const count=document.createElement('span')
+ count.className='album-size'
+ count.textContent=images.length+' karya'
+ album.querySelector('.category').after(count)
+ album.onclick=()=>{
+  works=[...images]
+  current=0
+  modal.querySelector('.viewer-kind').textContent=album.dataset.kind
+  modal.querySelector('#album-name').textContent=album.querySelector('strong').textContent
+  modal.querySelector('.album-desc').textContent=album.querySelector('.summary').textContent
+  modal.querySelectorAll('[data-step]').forEach(button=>button.hidden=works.length<2)
+  showPrint(0)
+  modal.showModal()
+  modal.scrollTop=0
+ }
 })
-modal.querySelector('.controls button').onclick=()=>showPrint(-1)
-modal.querySelector('.controls button:last-child').onclick=()=>showPrint(1)
-modal.onkeydown=e=>{
- if(e.key==='ArrowLeft')showPrint(-1)
- if(e.key==='ArrowRight')showPrint(1)
+modal.querySelectorAll('[data-step]').forEach(button=>{
+ button.onclick=()=>showPrint(Number(button.dataset.step))
+})
+const closeViewer=modal.querySelector('.viewer-bar button')
+closeViewer.onclick=()=>modal.close()
+closeViewer.addEventListener('touchend',event=>{
+ const touch=event.changedTouches[0]
+ if(document.elementFromPoint(touch.clientX,touch.clientY)!==closeViewer)return
+ if(event.cancelable)event.preventDefault()
+ modal.close()
+},{passive:false})
+modal.onkeydown=event=>{
+ if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+  if(event.cancelable)event.preventDefault()
+  showPrint(event.key==='ArrowLeft'?-1:1)
+ }
 }
-modal.onclick=e=>{if(e.target===modal)modal.close()}
+modal.onclick=event=>{
+ if(event.target===modal)modal.close()
+}
+let swipe
+reel.addEventListener('touchstart',event=>{
+ swipe=event.touches.length===1?event.touches[0]:null
+},{passive:true})
+reel.addEventListener('touchend',event=>{
+ if(!swipe)return
+ const dx=event.changedTouches[0].clientX-swipe.clientX
+ const dy=event.changedTouches[0].clientY-swipe.clientY
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){
+  if(event.cancelable)event.preventDefault()
+  showPrint(dx<0?1:-1)
+ }
+ swipe=null
+},{passive:false})
 
 const home=document.querySelector('figure')
 const island=document.querySelector('#island')
@@ -78,7 +130,7 @@ const areas=[
   'Kita sampai di galeri! Ketuk gambar untuk melihat setiap pikselnya lebih dekat.',
   'Suka suasana senja? Pilih Lanskap dan cari matahari di balik gedung kota.',
   'Luna atau Mikan? Buka kategori Karakter dan pilih teman perjalananmu.',
-  'Saat gambar terbuka, pakai panah kiri dan kanan untuk berkeliling galeri.'
+  'Geser gambar atau pakai tombol panah untuk melihat karya lain dalam satu koleksi.'
  ]],
  ['tentang',[
   'Ini studio DheTen! Di meja ini, sketsa kecil berubah jadi dunia yang bisa kamu jelajahi.',
@@ -286,9 +338,14 @@ new ResizeObserver(measure).observe(document.querySelector('main'))
 measure()
 
 const filters=document.querySelectorAll('.filters button')
+function updateTotal(){
+ total.textContent=document.querySelectorAll('.prints button:not([hidden]) img').length+' karya contoh'
+}
+updateTotal()
 filters.forEach(filter=>filter.onclick=()=>{
  filters.forEach(item=>item.setAttribute('aria-pressed',item===filter))
  prints.forEach(item=>item.hidden=filter!==filters[0]&&item.dataset.kind!==filter.textContent)
+ updateTotal()
 })
 
 

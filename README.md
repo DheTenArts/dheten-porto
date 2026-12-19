@@ -12,7 +12,7 @@ Halo, aku DheTen. Aku menggambar kota saat senja, karakter kecil, dan pulau mela
 
 ## [Galeri pixel](https://dheten-porto.vercel.app/#proyek)
 
-Pilih **Lanskap**, **Karakter**, atau **Isometrik** untuk menjelajahi koleksi. Buka gambar untuk melihat detailnya, lalu gunakan tombol panah untuk berpindah karya.
+Pilih **Lanskap**, **Karakter**, atau **Isometrik** untuk menjelajahi koleksi. Buka koleksi untuk melihat detailnya di halaman yang sama. Geser gambar atau gunakan tombol panah untuk berpindah karya.
 
 ## [Di balik layar](https://dheten-porto.vercel.app/#tentang)
 
@@ -21,3 +21,7 @@ Saat kamu menggulir halaman, tampilan studio mendekat ke monitor. Di sana kamu b
 ## [Kotak Pos DheTen](https://dheten-porto.vercel.app/#kontak)
 
 Aku terbuka untuk kolaborasi pixel art, ilustrasi karakter, dan proyek web interaktif.
+
+## Huruf pixel
+
+Judul koleksi memakai [Pixelify Sans](assets/fonts/OFL.txt) dengan lisensi SIL Open Font License.

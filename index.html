@@ -35,26 +35,77 @@
 </div>
 <a class="down" aria-label="Ke galeri" href="#proyek">⌄</a>
 </section>
-<section id="proyek" class="page">
-<div class="hello"><b>✦</b> Koleksi contoh</div>
-<h2 class="gallery-title"><img src="assets/img/galeri/judul.png" alt="Galeri pixel" width="77" height="11"></h2>
+<section id="proyek" class="page" aria-labelledby="gallery-title">
+<div class="gallery-intro">
+<h2 class="gallery-title" id="gallery-title"><img src="assets/img/galeri/judul.png" alt="Galeri pixel" width="77" height="11"></h2>
+<p>Dari langit senja sampai teman kecil di layar. Pilih koleksi untuk melihat tiap karya.</p>
+</div>
+<div class="gallery-tools">
 <div class="filters" aria-label="Kategori karya" role="group">
 <button aria-pressed="true">Semua</button><button aria-pressed="false">Lanskap</button><button aria-pressed="false">Karakter</button><button aria-pressed="false">Isometrik</button>
 </div>
+<output id="total">9 karya contoh</output>
+</div>
 <div class="prints">
-<button data-kind="Lanskap"><img src="assets/img/galeri/lanskap/senja.png" alt="Kota ungu dengan matahari jingga">Sisa Senja</button>
-<button data-kind="Karakter"><img src="assets/img/galeri/karakter/luna.png" alt="Robot kucing ungu">Luna</button>
-<button data-kind="Isometrik"><img src="assets/img/galeri/isometrik/prisma.png" alt="Kristal es isometrik">Prisma Es</button>
-<button data-kind="Lanskap"><img src="assets/img/galeri/lanskap/menara.png" alt="Menara di hutan biru">Menara Utara</button>
-<button data-kind="Lanskap"><img src="assets/img/galeri/lanskap/lentera.png" alt="Gerbang dan lentera terapung">Festival Air</button>
-<button data-kind="Karakter"><img src="assets/img/galeri/karakter/mikan.png" alt="Kucing jingga berheadphone">Mikan</button>
+<button data-kind="Lanskap" aria-haspopup="dialog">
+<span class="film" aria-hidden="true">
+<img src="assets/img/galeri/lanskap/senja.png" alt="Matahari jingga di balik gedung dan kabel listrik" data-title="Sisa Senja" data-story="Tepat sebelum malam, cahaya terakhir menyelinap di antara kabel dan atap kota. Beberapa jendela sudah menyala.">
+<img src="assets/img/galeri/lanskap/menara.png" alt="Menara di antara pohon pinus biru" data-title="Menara Utara" data-story="Di ujung hutan biru, satu lampu kuning kecil menandai jalan pulang melewati kabut.">
+<img src="assets/img/galeri/lanskap/lentera.png" alt="Gerbang merah dan lentera di atas air ungu" data-title="Festival Air" data-story="Lentera naik satu per satu. Di bawah gerbang, warna merahnya pecah menjadi garis-garis pendek di permukaan air.">
+</span>
+<span class="album-info"><span class="category">Lanskap</span>
+<strong>Selepas Senja</strong>
+<span class="summary">Tiga tempat kecil saat cahaya terakhir berganti jadi lampu malam.</span>
+</span>
+</button>
+<button data-kind="Karakter" aria-haspopup="dialog">
+<span class="film" aria-hidden="true">
+<img src="assets/img/galeri/karakter/luna.png" alt="Luna, robot kucing ungu" data-title="Luna" data-story="Luna menjaga meja kerja saat semua orang tidur. Dua mata birunya tetap menyala meski layar lain sudah gelap.">
+<img src="assets/img/galeri/karakter/mikan.png" alt="Mikan, kucing jingga dengan headphone" data-title="Mikan" data-story="Kalau Mikan sudah memakai headphone, kamu harus melambaikan tangan dulu supaya dia menoleh.">
+<img src="assets/img/galeri/karakter/ori.png" alt="Ori, burung hantu toska dengan syal merah muda" data-title="Ori" data-story="Ori baru bangun saat sore berakhir. Syal merah mudanya membuat dia mudah dikenali di antara daun-daun gelap.">
+</span>
+<span class="album-info"><span class="category">Karakter</span>
+<strong>Teman Begadang</strong>
+<span class="summary">Dua kucing dan seekor burung hantu yang menemani jam kerja malam.</span>
+</span>
+</button>
+<button data-kind="Isometrik" aria-haspopup="dialog">
+<span class="film" aria-hidden="true">
+<img src="assets/img/galeri/isometrik/prisma.png" alt="Kristal biru di atas alas persegi melayang" data-title="Prisma Es" data-story="Sisi atas kristal menangkap cahaya putih, sementara sisi yang membelakangi cahaya menyimpan warna ungu.">
+<img src="assets/img/galeri/isometrik/bonsai.png" alt="Bonsai merah muda di pot persegi" data-title="Bonsai Mini" data-story="Batang pendek dan tiga gugus daun merah muda. Pohon kecil ini mengambil warna dari pohon di pulau Byte.">
+<img src="assets/img/galeri/isometrik/sinyal.png" alt="Tiga lapis mesin ungu dengan lampu biru" data-title="Sinyal" data-story="Di dalam tiga tumpukan mesin, satu lampu merah muda berkedip memberi tanda ada pesan baru.">
+</span>
+<span class="album-info"><span class="category">Isometrik</span>
+<strong>Dunia Mini</strong>
+<span class="summary">Kristal, pohon, dan mesin yang digambar dari sudut pandang yang sama.</span>
+</span>
+</button>
 </div>
 </section>
-<dialog aria-labelledby="title">
-<form method="dialog"><button aria-label="Tutup">×</button></form>
-<img alt="">
-<h2 id="title"></h2>
-<div class="controls"><button aria-label="Sebelumnya">←</button><output></output><button aria-label="Berikutnya">→</button></div>
+<dialog class="viewer" aria-labelledby="album-name">
+<div class="viewer-bar">
+<span class="viewer-kind"></span>
+<button type="button" aria-label="Tutup galeri" autofocus>×</button>
+</div>
+<div class="viewer-body">
+<h2 id="album-name"></h2>
+<p class="album-desc"></p>
+<div class="reel">
+<button data-step="-1" aria-label="Pratinjau karya sebelumnya"><img alt=""></button>
+<img class="current-art" alt="">
+<button data-step="1" aria-label="Pratinjau karya berikutnya"><img alt=""></button>
+</div>
+<div class="controls">
+<button data-step="-1" aria-label="Karya sebelumnya">←</button>
+<output></output>
+<button data-step="1" aria-label="Karya berikutnya">→</button>
+</div>
+<div class="caption" aria-live="polite" aria-atomic="true">
+<h3></h3>
+<p></p>
+</div>
+<div class="specs"><span></span> · Pixel art</div>
+</div>
 </dialog>
 <section id="tentang" class="page" aria-label="Tentang DheTen">
 <div class="studio-pin">
