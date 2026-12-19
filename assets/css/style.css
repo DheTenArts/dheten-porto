@@ -104,6 +104,8 @@ canvas{width:100%;display:block;image-rendering:pixelated}
  #speech:not(.mini){width:min(252px,85vw)}
 }
 #island{display:block;overflow:visible}
+#island[inert]{pointer-events:none}
+figure:has(#island[inert]){margin-top:32px}
 
 
 

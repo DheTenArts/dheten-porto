@@ -135,6 +135,7 @@ reel.addEventListener('touchend',event=>{
 const home=document.querySelector('figure')
 const island=document.querySelector('#island')
 const speech=document.querySelector('#speech')
+const phone=matchMedia('(max-width:599px), (pointer:coarse) and (max-height:500px) and (orientation:landscape)')
 const message=speech.querySelector('[role=status]')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const areas=[
@@ -191,11 +192,16 @@ function speak(){
 
 // Move the bubble only after the previous message has faded out.
 function enterArea(next){
- const crossing=flight.from!==flight.to
+ const crossing=flight&&flight.from!==flight.to
  active=next
  clearTimeout(nextTimer)
  clearTimeout(hideTimer)
  clearTimeout(swapTimer)
+ if(phone.matches){
+  swapTimer=null
+  fadeSpeech()
+  return
+ }
  const fading=speech.classList.contains('visible')||swapTimer||speech.getAnimations().length
  fadeSpeech()
  if((fading||crossing)&&!reduce.matches){
@@ -210,7 +216,7 @@ function enterArea(next){
  }
 }
 island.onclick=()=>{
- if(swapTimer||speech.classList.contains('visible'))return
+ if(phone.matches||swapTimer||speech.classList.contains('visible'))return
  speak()
  scheduleMotion()
 }
@@ -347,10 +353,17 @@ function scheduleMotion(){
  if(!queued){queued=true;requestAnimationFrame(moveIsland)}
 }
 addEventListener('scroll',scheduleMotion,{passive:true})
+function syncByteSpeech(){
+ island.inert=phone.matches
+ speech.hidden=phone.matches
+ if(active>=0)enterArea(active)
+ measure()
+}
+phone.addEventListener('change',syncByteSpeech)
 addEventListener('resize',measure)
 reduce.onchange=scheduleMotion
 new ResizeObserver(measure).observe(document.querySelector('main'))
-measure()
+syncByteSpeech()
 
 const filters=document.querySelectorAll('.filters button')
 function updateTotal(){
