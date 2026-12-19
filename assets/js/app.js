@@ -182,12 +182,12 @@ function speak(){
  hideTimer=setTimeout(()=>{
   fadeSpeech()
   if(active!==0)return
-  // Give Byte five quiet seconds after the CSS fade completes.
+  // Wait three seconds after the bubble fades out.
   nextTimer=setTimeout(()=>{
    speak()
    scheduleMotion()
-  },5000+(reduce.matches?0:350))
- },10000)
+  },3000+(reduce.matches?0:350))
+ },5000-(reduce.matches?0:350))
 }
 
 // Move the bubble only after the previous message has faded out.
