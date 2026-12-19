@@ -419,18 +419,36 @@ html:has(.viewer[open]){overflow:hidden}
 .routes:after{left:auto;right:10%}
 .routes a{display:flex;align-items:center;gap:10px;padding:12px 24px;font:600 21px Pixelify,monospace}
 .routes a+a{border-left:2px solid #514379}
-.routes a:before{content:"";width:8px;height:8px;background:#89f5ff;box-shadow:0 0 10px #89f5ff99}
-.routes a:nth-child(2):before{background:#ff97c6;box-shadow:0 0 10px #ff97c699}
-.routes a:last-child:before{background:#ffd593;box-shadow:0 0 10px #ffd59399}
-.routes a:is(:hover,:focus-visible){background:#443371;color:white}
+.routes a{--lamp:#89f5ff;--icon:url(../img/stasiun/instagram.png);--delay:0s}
+.routes a:nth-child(2){--lamp:#ff97c6;--icon:url(../img/stasiun/github.png);--delay:-3s}
+.routes a:last-child{--lamp:#ffd593;--icon:url(../img/stasiun/porto.png);--delay:-1.5s}
+.routes a{position:relative;color:#f4f0ff;background:transparent;-webkit-tap-highlight-color:transparent}
+.routes a:before{
+ content:"";flex:none;width:24px;height:24px;image-rendering:pixelated;
+ mask:var(--icon) center/contain no-repeat;background:#d6ccf4
+}
+.routes a:after{
+ content:"";order:-1;flex:none;width:8px;height:8px;
+ background:var(--lamp);box-shadow:0 0 10px var(--lamp)
+}
+@media(prefers-reduced-motion:no-preference){
+ .routes:not(:has(a:is(:hover,:focus-visible,:active))) a:after{
+  animation:station-light 4.5s steps(1,end) var(--delay) infinite
+ }
+ @keyframes station-light{
+  0%{background:var(--lamp);box-shadow:0 0 10px var(--lamp)}
+  33.333333%{background:#514379;box-shadow:none}
+ }
+}
+.routes:has(a:is(:hover,:focus-visible,:active)) a:not(:is(:hover,:focus-visible,:active)):after{
+ background:#514379;box-shadow:none
+}
 .railway{position:relative;margin-top:26px;height:96px;border-bottom:6px solid #a481dc;box-shadow:0 5px #17122d}
 .railway img{position:absolute;bottom:-2px;left:0;width:716px;height:auto;image-rendering:pixelated}
 .credit{
  display:flex;align-items:center;justify-content:center;gap:8px;font:15px monospace;color:#efeaff;
  padding:42px 0 calc(68px + env(safe-area-inset-bottom));background:linear-gradient(#22183e,#100c28)
 }
-.credit a{padding:8px 0;color:var(--blue);font:600 22px Pixelify,monospace}
-.credit a:hover{color:white;text-decoration:underline}
 @media(prefers-reduced-motion:no-preference){
  .railway img{animation:night-train 22s linear infinite -6s}
  @keyframes night-train{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
@@ -442,11 +460,15 @@ html:has(.viewer[open]){overflow:hidden}
  .station h2{font-size:30px;gap:10px}
  .station h2 img{width:108px;height:auto}
  .station p{font-size:13px}
- .routes a{font-size:16px;gap:6px;padding:13px clamp(8px,3vw,22px)}
- .routes a:before{width:6px;height:6px}
+ .routes a{font-size:clamp(14px,4.3vw,16px);gap:5px;padding:13px clamp(4px,5vw - 11px,22px)}
+
  .railway img{width:537px;animation-duration:16s}
  .credit{font-size:14px;gap:6px;padding:22px 0 calc(152px + env(safe-area-inset-bottom))}
  .horizon:before{bottom:168px}
+}
+@media(max-width:540px){
+ .routes a:after{position:absolute;top:8px;left:8px;width:6px;height:6px}
+ .routes a{flex-direction:column;justify-content:center;padding:9px 2vw;min-width:27vw}
 }
 @media(min-width:851px) and (max-width:1220px){
  .credit{padding:26px 0 182px}
