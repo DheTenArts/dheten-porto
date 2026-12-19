@@ -73,10 +73,11 @@ prints.forEach(album=>{
  const film=album.querySelector('.film')
  const images=[...film.querySelectorAll('img')]
  // Each image crosses the same path, wrapping only outside the clipped frame.
- const duration=images.length*7
+ const secondsPerImage=9
+ const duration=images.length*secondsPerImage
  film.style.setProperty('--period',duration+'s')
  images.forEach((img,i)=>{
-  const phase=(duration/2-i*7+duration)%duration
+  const phase=(duration/2-i*secondsPerImage+duration)%duration
   img.style.animationDelay='-'+phase+'s'
  })
  const count=document.createElement('span')

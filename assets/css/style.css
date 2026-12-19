@@ -150,12 +150,35 @@ nav a{transition:color .2s,box-shadow .2s}
  @keyframes eyes-open{0%,34%,80%,84%,100%{opacity:1}32.5%,78.5%,82.5%{opacity:0}}
 }
 
-#kontak{background:linear-gradient(#13112f,#25194c)}
+#kontak{overflow:clip;background:linear-gradient(#13112f,#25194c)}
 .post-office{
  display:grid;grid-template-columns:44% 1fr;gap:6%;align-items:center;
- padding:78px 0 42px;border:0;max-width:1100px
+ padding:78px 0 42px;border:0;max-width:1100px;isolation:isolate
 }
 .mail-art{position:relative;width:100%;max-width:460px;justify-self:center}
+/* Anchor the landscape to the mailbox even when the form changes height. */
+.mail-art:before,.mail-art:after{
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ width:100vw;left:calc(50% - 50vw + min(23.8vw,308px));bottom:-90px;
+ height:calc(100% + 250px)
+}
+.mail-art:before{
+ background:
+ radial-gradient(1px 1px at 16% 57%,#f5efff 90%,transparent) 0 0/79px 107px,
+ radial-gradient(1.5px 1.5px at 73% 33%,#9afaff 90%,transparent) 0 0/149px 119px,
+ linear-gradient(transparent,#392070 32%,#743ec5 62%,#ef9ff4 83%,#25194c 98%);
+ mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent),
+ linear-gradient(90deg,#000 30%,#0003 57%,#0002 84%,#0006);
+ mask-composite:intersect
+}
+.mail-art:after{
+ background:url(../img/latar/hills.png) center bottom/100% 100% no-repeat;
+ height:clamp(210px,23.44vw,380px);
+ mask-image:linear-gradient(#000 86%,transparent),
+ linear-gradient(90deg,#000 32%,#0004 57%,#0003 84%,#0007);
+ mask-composite:intersect;
+ image-rendering:pixelated
+}
 .mail-art img{display:block;width:100%;height:auto}
 .mail-art img+img{position:absolute;inset:0}
 .mail-art .post-blink{opacity:0}
@@ -173,6 +196,9 @@ nav a{transition:color .2s,box-shadow .2s}
  .gallery-title img{max-width:308px}
  .post-office{grid-template-columns:100%;gap:26px;text-align:center;padding:38px 0 16px}
  .mail-art{max-width:282px}
+ .mail-art:before,.mail-art:after{left:calc(50% - 50vw);bottom:-55px}
+ .mail-art:before{height:calc(100% + 105px);mask-image:linear-gradient(transparent,#000 35%,#000 80%,transparent)}
+ .mail-art:after{height:160px;background-size:840px 100%;mask-image:linear-gradient(#000 78%,transparent)}
  #post-title img{margin:auto;max-width:366px}
  .post-copy .hello{justify-content:center}
  .post-copy p{font-size:16px;margin:0 auto 22px}
