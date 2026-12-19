@@ -445,6 +445,14 @@ const testimonials=[
  ['Bima','DheTen bikin lampu kotaku berkedip pelan. Suasananya jadi hangat.'],
  ['Lila','Aku minta warna senja. Hasilnya mirip langit di kampungku.']
 ]
+const greetings=[
+ 'Tuut tuut! Naik, yuk. Ada tiga cerita di gerbong belakang!',
+ 'Kursi dekat jendela masih kosong. Mau dengar cerita penumpang?',
+ 'Aku DheTen, masinismu malam ini. Yuk, kenalan sama penumpang!',
+ 'Sudah duduk nyaman? Teman di sebelahmu punya cerita, lho.',
+ 'Kereta berangkat! Kali ini penumpang yang cerita soal karyaku.'
+]
+let greeting
 const windowsFromFront=[13,110,218,315]
 const queue=[]
 function boardPassengers(){
@@ -470,6 +478,8 @@ function measureTrain(){
 new ResizeObserver(measureTrain).observe(railway)
 function drive(now){
  if(tripStart===null){
+  const choices=greetings.filter(line=>line!==greeting)
+  greeting=choices[Math.floor(Math.random()*choices.length)]
   passengers=boardPassengers()
   tripStart=now
  }
@@ -497,7 +507,7 @@ function drive(now){
   const [name,quote]=passengers[slot-1]||[]
   chat.classList.toggle('passenger',passenger)
   chat.querySelector('strong').textContent=passenger?name+' · Testimoni fiktif':'DheTen · Masinis'
-  chat.querySelector('span').textContent=passenger?quote:'Tiket siap? Yuk, dengar cerita teman-teman di gerbong belakang!'
+  chat.querySelector('span').textContent=passenger?quote:greeting
   chat.setAttribute('aria-hidden','false')
  }else if(!visible&&chat.getAttribute('aria-hidden')==='false'){
   delete chat.dataset.slot
