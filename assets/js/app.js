@@ -423,3 +423,72 @@ form.addEventListener('submit',async event=>{
   window.turnstile.reset(widget)
  }
 })
+
+// One passenger per trip. Replace these examples with approved quotes before changing the label.
+const passengers=[
+ ['Nara','Sketsa kucingku jadi sprite yang bisa menguap. Pas sekali!'],
+ ['Bima','DheTen bikin lampu kotaku berkedip pelan. Suasananya jadi hangat.'],
+ ['Lila','Aku minta warna senja. Hasilnya mirip langit di kampungku.']
+]
+const railway=document.querySelector('.railway')
+const train=railway.querySelector('.train')
+const chat=railway.querySelector('.train-chat')
+let trackWidth,trainWidth,chatWidth,tripFrame,tripStart,tripNumber=0
+function measureTrain(){
+ trackWidth=railway.clientWidth
+ trainWidth=train.offsetWidth
+ chatWidth=chat.offsetWidth
+}
+new ResizeObserver(measureTrain).observe(railway)
+function drive(now){
+ tripStart??=now
+ const t=(now-tripStart)/1000
+ if(t>=20){
+  tripStart=now
+  tripNumber=(tripNumber+1)%passengers.length
+  return drive(now)
+ }
+ const unit=trainWidth/358
+ const w=trackWidth
+ // Window positions in the original 358px sprite, measured from its nose.
+ const cab=13*unit,seat=139*unit
+ const lerp=(a,b,f)=>a+(b-a)*f
+ let front
+ if(reduce.matches)front=w*.5+cab
+ else if(t<5)front=lerp(w*.32,w*.62,t/5)+cab
+ else if(t<8)front=lerp(w*.62+cab,w*.62+seat,(t-5)/3)
+ else if(t<13)front=lerp(w*.62,w*.81,(t-8)/5)+seat
+ else if(t<18)front=lerp(w*.81+seat,w+trainWidth,(t-13)/5)
+ else front=lerp(0,w*.32+cab,(t-18)/2)
+ train.style.transform='translateX('+(front-trainWidth)+'px)'
+ const passenger=t>=8
+ const elapsed=passenger?t-8:t
+ const visible=elapsed<5
+ if(visible&&chat.getAttribute('aria-hidden')==='true'){
+  const [name,quote]=passengers[tripNumber]
+  chat.classList.toggle('passenger',passenger)
+  chat.querySelector('strong').textContent=passenger?name+' · Testimoni fiktif':'DheTen · Masinis'
+  chat.querySelector('span').textContent=passenger?quote:'Tiket siap? Yuk, dengar cerita teman-teman di gerbong belakang!'
+  chat.setAttribute('aria-hidden','false')
+ }else if(!visible&&chat.getAttribute('aria-hidden')==='false'){
+  chat.setAttribute('aria-hidden','true')
+ }
+ if(visible){
+  const x=reduce.matches?w/2:front-(passenger?seat:cab)
+  const left=Math.max(16,Math.min(w-chatWidth-16,x-chatWidth/2))
+  chat.style.transform='translateX('+left+'px)'
+  chat.style.setProperty('--tail',(x-left-8)+'px')
+ }
+ chat.style.opacity=visible?(reduce.matches?1:Math.min(1,elapsed/.25,(5-elapsed)/.25)):0
+ tripFrame=requestAnimationFrame(drive)
+}
+new IntersectionObserver(([entry])=>{
+ cancelAnimationFrame(tripFrame)
+ tripStart=null
+ chat.style.opacity=0
+ chat.setAttribute('aria-hidden','true')
+ if(entry.intersectionRatio>=.9){
+  measureTrain()
+  tripFrame=requestAnimationFrame(drive)
+ }
+},{threshold:.9}).observe(railway)
