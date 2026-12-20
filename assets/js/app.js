@@ -14,27 +14,32 @@ if(matchMedia('(prefers-reduced-motion:no-preference) and (pointer:fine)').match
  layer.style.translate=`${depth*(e.clientX/innerWidth-.5)}px ${depth*(e.clientY/innerHeight-.5)}px`
  })
 }
-let audio,timer,index=0
 const sound=document.querySelector('#sound')
-sound.onclick=async()=>{
- audio??=new AudioContext()
- const on=!timer
- if(on){
- await audio.resume()
- function note(){
- const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime
- osc.type='triangle'
- osc.frequency.value=[330,494,659,740,494,392,587,494,294,440,587,659,440,370,494,440][index++%16]
- gain.gain.setValueAtTime(.055,t)
- gain.gain.exponentialRampToValueAtTime(.0001,t+1)
- osc.connect(gain).connect(audio.destination)
- osc.start();osc.stop(t+1)
+const music=document.querySelector('#music')
+const closeMusic=music.querySelector('button')
+function toggleMusic(){
+ const open=music.hidden
+ music.hidden=!open
+ sound.setAttribute('aria-expanded',String(open))
+ document.querySelector('#waves').setAttribute('d',open?'M15 9v6m4-9v12':'M15 9l6 6m0-6-6 6')
+ if(open){
+  // Load YouTube only on request. Removing the frame also stops its media.
+  const frame=document.createElement('iframe')
+  frame.title='Baverse · No Copyright Cute 8bit Pixel BGM'
+  frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
+  frame.referrerPolicy='strict-origin-when-cross-origin'
+  frame.src='https://www.youtube-nocookie.com/embed/bU_RcVNsEIw?autoplay=1&playsinline=1&loop=1&playlist=bU_RcVNsEIw'
+  music.append(frame)
+  closeMusic.focus({preventScroll:true})
+ }else{
+  music.querySelector('iframe')?.remove()
+  sound.focus({preventScroll:true})
  }
- note();timer=setInterval(note,360)
- }else{clearInterval(timer);timer=null;await audio.suspend()}
- sound.setAttribute('aria-pressed',on)
- document.querySelector('#waves').setAttribute('d',on?'M15 9v6m4-9v12':'M15 9l6 6m0-6-6 6')
 }
+sound.onclick=closeMusic.onclick=toggleMusic
+music.addEventListener('keydown',event=>{
+ if(event.key==='Escape')toggleMusic()
+})
 
 const prints=[...document.querySelectorAll('.prints button')]
 const modal=document.querySelector('.viewer')
