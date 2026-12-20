@@ -15,3 +15,6 @@ assets/css/pixel-hero.css
 # Local server and tests, deployed separately from the public repository
 /api/
 /tests/
+
+# Local music references
+/*.mp3

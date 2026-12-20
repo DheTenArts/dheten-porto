@@ -1,90 +1,106 @@
-// Lampu Jendela — original instrumental, 72 BPM.
+// Novocaine · Shiloh Dynasty — instrumental study of the recurring guitar part.
 (()=>{
  const button=document.querySelector('#sound')
- const beat=60/72
- // Bass and four strings, voiced close together for a mellow fingerpicked sound.
- const bars=[
-  [38,53,60,64,69],[43,53,59,62,69],[36,52,59,62,67],[33,52,55,60,71],
-  [41,52,57,60,67],[40,50,55,59,62],[38,53,57,60,64],[40,50,56,59,65]
+ const beat=60/90
+ const chords=[
+  [52,59,62,67,71], // Em7
+  [47,54,57,62,71], // Bm7
+  [50,57,60,65,69], // Dm7
+  [45,52,55,60,64]  // Am7
  ]
- const answers=[[72,69],[67,65],[64,62],[60,59],[64,67],[71,67],[65,64],[62,59]]
- let ctx,amp,echo,strings,noise,bar=0,next=0,timer
- function setup(){
-  ctx=new AudioContext()
-  amp=ctx.createGain()
-  amp.gain.value=.45
-  amp.connect(ctx.destination)
-  const tone=ctx.createBiquadFilter()
-  tone.frequency.value=2200
-  tone.Q.value=-4
-  tone.connect(amp)
-  echo=ctx.createDelay()
-  echo.delayTime.value=beat*.75
-  const wet=ctx.createGain()
-  wet.gain.value=.17
-  echo.connect(wet).connect(tone)
-  strings=ctx.createPeriodicWave(new Float32Array(8),new Float32Array([0,1,.44,.2,.11,.07,.03,.02]))
-  noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.15),ctx.sampleRate)
-  const samples=noise.getChannelData(0)
-  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
-  function play(source,time,level,length,attack,dry=false){
-   const env=ctx.createGain()
-   env.gain.setValueAtTime(0,time)
-   env.gain.linearRampToValueAtTime(level,time+attack)
-   env.gain.exponentialRampToValueAtTime(.0001,time+length)
-   source.connect(env).connect(tone)
-   if(!dry)env.connect(echo)
-   source.start(time)
-   source.stop(time+length)
+ // Render once off the main thread. A mono loop at 24 kHz takes about 1 MiB.
+ async function renderGuitar(){
+  const rate=24000
+  const mix=new OfflineAudioContext(1,Math.round(16*beat*rate),rate)
+  const body=mix.createBiquadFilter()
+  body.frequency.value=2350
+  body.Q.value=-4
+  body.connect(mix.destination)
+  const noise=mix.createBuffer(1,rate*.12,rate)
+  const data=noise.getChannelData(0)
+  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+  function tap(at,level,speed){
+   const src=mix.createBufferSource(),gain=mix.createGain()
+   src.buffer=noise
+   src.playbackRate.value=speed
+   gain.gain.setValueAtTime(level,at)
+   gain.gain.exponentialRampToValueAtTime(.0001,at+.093)
+   src.connect(gain).connect(body)
+   src.start(at)
   }
-  function pick(note,time,level,length){
-   const voice=ctx.createOscillator()
-   voice.setPeriodicWave(strings)
-   voice.frequency.value=440*2**((note-69)/12)
-   voice.detune.setValueAtTime(6,time)
-   voice.detune.linearRampToValueAtTime(-2,time+.12)
-   play(voice,time,level,length,.009)
+  // Higher partials die away before the fundamental. Damp all strings together.
+  function pluck(note,at,level,mute){
+   const hz=440*2**((note-69)/12)
+   const overtones=[1,.39,.23,.08,.045,.025]
+   overtones.forEach((weight,i)=>{
+    const osc=mix.createOscillator(),gain=mix.createGain()
+    osc.frequency.value=hz*(i+1)*(1+.00009*i*i)
+    osc.detune.setValueAtTime(5,at)
+    osc.detune.exponentialRampToValueAtTime(.1,at+.065)
+    const env=gain.gain
+    env.setValueAtTime(0,at)
+    env.linearRampToValueAtTime(level*weight,at+.004)
+    env.setTargetAtTime(0,at+.005,.63/(1+i*.84))
+    env.setTargetAtTime(0,mute,.012)
+    osc.connect(gain).connect(body)
+    osc.start(at)
+    osc.stop(mute+.09)
+   })
   }
-  function schedule(){
-   while(next<ctx.currentTime+.8){
-    const i=bar%8,chord=bars[i],t=Math.max(next,ctx.currentTime+.02)
-    pick(chord[0],t,.36,3.6)
-    const pattern=bar%2?[1,3,2,4,3,1]:[1,2,4,3,2,4]
-    pattern.forEach((string,j)=>pick(chord[string],t+beat*[.04,.56,1.03,1.58,2.06,2.56][j],j===2?.23:.17,2.45))
-    if(bar%2||bar>=8){
-     answers[i].forEach((note,j)=>pick(note+(bar>=8&&i===3?12:0),t+beat*(3+j*.54),.16-j*.05,1.8))
-    }
-    if(bar>=2){
-     for(const offset of [0,2.56]){
-      const kick=ctx.createOscillator(),at=t+beat*offset
-      kick.frequency.setValueAtTime(108,at)
-      kick.frequency.exponentialRampToValueAtTime(47,at+.105)
-      play(kick,at,.26,.43,.005,true)
-     }
-     for(const offset of [.56,1.56,2.03,3.56]){
-      const brush=ctx.createBufferSource()
-      brush.buffer=noise
-      play(brush,t+beat*offset,offset===2.03?.12:.034,.14,.004,true)
-     }
-    }
-    next=t+beat*4
-    bar=(bar+1)%16
-   }
-  }
-  ctx.onstatechange=()=>{
-   clearInterval(timer)
-   const on=ctx.state==='running'
-   if(on){
-    schedule()
-    timer=setInterval(schedule,350)
-   }
-   button.setAttribute('aria-pressed',String(on))
-   button.querySelector('#waves').setAttribute('d',on?'M15 9v6m4-9v12':'M15 9l6 6m0-6-6 6')
-  }
+  chords.forEach((notes,i)=>{
+   const t=4*i*beat+.018,mute=t+2*beat
+   // Rolled chord, offbeat answer, then a muted palm strike.
+   tap(t,.043,1)
+   notes.forEach((n,j)=>pluck(n,t+[0,.014,.026,.043,.062][j],[.23,.055,.106,.072,.044][j],mute))
+   pluck(notes[0],t+.77*beat,i===1||i===2?.17:.083,mute)
+   pluck(notes[2],t+.79*beat,.07,mute)
+   pluck(notes[4],t+1.49*beat,.082,mute)
+   pluck(notes[3],t+1.52*beat,.057,mute)
+   tap(mute,.12,.44)
+   tap(mute+.005,.08,1)
+   pluck(44,mute,.082,mute+.045)
+   tap(t+3.05*beat,.016,.63)
+  })
+  return mix.startRendering()
  }
- button.onclick=()=>{
-  if(!ctx)setup()
-  if(ctx.state==='running'&&button.getAttribute('aria-pressed')==='true')ctx.suspend()
-  else ctx.resume()
+
+ let ctx,loop
+ function update(){
+  const on=ctx.state==='running'
+  button.setAttribute('aria-pressed',String(on))
+  button.querySelector('#waves').setAttribute('d',on?'M15 9v6m4-9v12':'M15 9l6 6m0-6-6 6')
+ }
+ button.onclick=async()=>{
+  if(button.disabled)return
+  button.disabled=true
+  try{
+   if(!ctx){
+    ctx=new AudioContext()
+    ctx.onstatechange=update
+    const ready=ctx.resume()
+    loop=ctx.createBufferSource()
+    loop.buffer=await renderGuitar()
+    await ready
+    loop.loop=true
+    const room=ctx.createDelay(),wet=ctx.createGain()
+    room.delayTime.value=beat*.51
+    wet.gain.value=.135
+    loop.connect(room).connect(wet).connect(ctx.destination)
+    loop.connect(ctx.destination)
+    loop.start()
+   }else if(ctx.state==='running')await ctx.suspend()
+   else await ctx.resume()
+   update()
+  }catch(error){
+   console.error('Musik belum bisa diputar',error)
+   if(ctx){
+    ctx.onstatechange=null
+    await ctx.close().catch(()=>{})
+    update()
+    ctx=null
+   }
+  }finally{
+   button.disabled=false
+  }
  }
 })()
