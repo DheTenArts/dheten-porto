@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const sources = ['index.html', 'assets/css/style.css', 'assets/js/app.js', 'assets/js/music.js', 'assets/js/pixel-scene.js']
-const files = new Set([...sources, 'assets/audio/novocaine-instrumental.m4a', 'assets/fonts/pixelify.ttf', 'assets/fonts/OFL.txt'])
+const files = new Set([...sources, 'assets/audio/lampu-kota.m4a', 'assets/fonts/pixelify.ttf', 'assets/fonts/OFL.txt'])
 for (const source of sources) {
   const text = await readFile(source, 'utf8')
   const base = source.endsWith('.css') ? dirname(source) : '.'

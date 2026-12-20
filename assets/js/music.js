@@ -1,4 +1,4 @@
-// Novocaine · Shiloh Dynasty. Load the instrumental only on the first press.
+// Lampu Kota · DheTen. Original instrumental, rendered offline with tools/neon.py.
 (()=>{
  const button=document.querySelector('#sound')
  const waves=button.querySelector('#waves')
@@ -10,7 +10,7 @@
  function update(){
   const playing=!track.paused&&!track.error
   button.setAttribute('aria-pressed',String(playing))
-  button.title=playing?'Jeda Novocaine · Shiloh Dynasty':'Putar Novocaine · Shiloh Dynasty'
+  button.title=playing?'Jeda Lampu Kota · DheTen':'Putar Lampu Kota · DheTen'
   waves.setAttribute('d',playing?'M15 9v6m4-9v12':'M15 9l6 6m0-6-6 6')
  }
  track.onplay=track.onpause=update
@@ -23,7 +23,7 @@
    track.pause()
    return
   }
-  if(!track.src||track.error)track.src='assets/audio/novocaine-instrumental.m4a'
+  if(!track.src||track.error)track.src='assets/audio/lampu-kota.m4a'
   try{
    await track.play()
   }catch(error){
