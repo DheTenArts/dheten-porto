@@ -3,7 +3,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
-const sources = ['index.html', 'assets/css/style.css', 'assets/js/app.js', 'assets/js/pixel-scene.js']
+const sources = ['index.html', 'assets/css/style.css', 'assets/js/app.js', 'assets/js/music.js', 'assets/js/pixel-scene.js']
 const files = new Set([...sources, 'assets/fonts/pixelify.ttf', 'assets/fonts/OFL.txt'])
 for (const source of sources) {
   const text = await readFile(source, 'utf8')

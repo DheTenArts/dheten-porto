@@ -14,33 +14,6 @@ if(matchMedia('(prefers-reduced-motion:no-preference) and (pointer:fine)').match
  layer.style.translate=`${depth*(e.clientX/innerWidth-.5)}px ${depth*(e.clientY/innerHeight-.5)}px`
  })
 }
-const sound=document.querySelector('#sound')
-const music=document.querySelector('#music')
-const closeMusic=music.querySelector('button')
-function toggleMusic(){
- const open=music.hidden
- music.hidden=!open
- sound.setAttribute('aria-expanded',String(open))
- document.querySelector('#waves').setAttribute('d',open?'M15 9v6m4-9v12':'M15 9l6 6m0-6-6 6')
- if(open){
-  // Load YouTube only on request. Removing the frame also stops its media.
-  const frame=document.createElement('iframe')
-  frame.title='Baverse · No Copyright Cute 8bit Pixel BGM'
-  frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
-  frame.referrerPolicy='strict-origin-when-cross-origin'
-  frame.src='https://www.youtube-nocookie.com/embed/bU_RcVNsEIw?autoplay=1&playsinline=1&loop=1&playlist=bU_RcVNsEIw'
-  music.append(frame)
-  closeMusic.focus({preventScroll:true})
- }else{
-  music.querySelector('iframe')?.remove()
-  sound.focus({preventScroll:true})
- }
-}
-sound.onclick=closeMusic.onclick=toggleMusic
-music.addEventListener('keydown',event=>{
- if(event.key==='Escape')toggleMusic()
-})
-
 const prints=[...document.querySelectorAll('.prints button')]
 const modal=document.querySelector('.viewer')
 const reel=modal.querySelector('.reel')

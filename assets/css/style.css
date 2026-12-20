@@ -491,13 +491,3 @@ html:has(.viewer[open]){overflow:hidden}
  .credit{padding:26px 0 182px}
  .horizon:before{bottom:190px}
 }
-
-#music{
- position:fixed;z-index:6;right:12px;top:min(112px,100dvh - 250px);
- width:min(360px,100% - 24px);background:#17132f;color:#a2f4ff;
- border:2px solid #92e8ff;box-shadow:0 5px #624991,0 8px #100b29
-}
-#music div{display:flex;align-items:center;justify-content:space-between;padding-left:10px;font:600 13px Arial,sans-serif}
-#music button{width:40px;height:40px;font-size:22px;border:0}
-#music iframe{display:block;border:0;width:100%;height:200px}
-@media(max-width:850px){#music{top:clamp(0px,100dvh - 250px,80px)}}
